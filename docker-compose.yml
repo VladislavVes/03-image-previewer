@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  image-previewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: image-previewer
+    ports:
+      - "8081:8081"
+    command: ["./image-previewer", "-cache-size=127"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - image-previewer-network
+
+networks:
+  image-previewer-network:
+    driver: bridge
